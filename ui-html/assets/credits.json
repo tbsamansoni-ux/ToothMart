@@ -18,15 +18,6 @@
   "page": "https://stocksnap.io/photo/dentist-orthodontist-6HV52GTPO3"
  },
  {
-  "file": "hero-smile.jpg",
-  "title": "Smiling Woman",
-  "creator": "Matt Moloney",
-  "license": "cc0",
-  "version": "1.0",
-  "source": "stocksnap",
-  "page": "https://stocksnap.io/photo/smiling-woman-W6GFOSFAXA"
- },
- {
   "file": "hero-student.jpg",
   "title": "microscopist Niger conducts malaria microscopic",
   "creator": null,
@@ -313,5 +304,14 @@
   "version": "1.0",
   "source": "rawpixel",
   "page": "https://www.rawpixel.com/image/3306793/free-photo-image-distribution-forklift-warehouse"
+ },
+ {
+  "file": "hero-smile.jpg",
+  "title": "Family Portrait",
+  "creator": "Family Moments",
+  "license": "cc0",
+  "version": "1.0",
+  "source": "stocksnap",
+  "page": "https://stocksnap.io/photo/family-portrait-OIUD9DEKPG"
  }
 ]

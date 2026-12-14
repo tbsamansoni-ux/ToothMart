@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ToothMart – Platform Plan</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  @page { @bottom-left { content: "ToothMart  |  Platform Plan"; } }
+  @page cover { @bottom-left { content: none; } @bottom-right { content: none; } }
+  .cover .logo-wrap img {
+    -webkit-mask-image: radial-gradient(ellipse 60% 50% at center, #000 60%, transparent 100%);
+            mask-image: radial-gradient(ellipse 60% 50% at center, #000 60%, transparent 100%);
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="bubble" style="width:120mm;height:120mm;right:-40mm;top:-40mm"></div>
+  <div class="bubble" style="width:80mm;height:80mm;left:-30mm;bottom:40mm"></div>
+  <div class="logo-wrap"><img src="../assets/toothmart-logo.jpg" alt="ToothMart"></div>
+  <div class="cover-text">
+    <div class="doc-kicker">Platform Plan</div>
+    <h1>How your ToothMart platform will work</h1>
+    <div class="doc-sub">A plain-language guide to the website, mobile app and admin panel: who can buy, how orders move, and what each part of the platform does.</div>
+  </div>
+  <div class="cover-meta">
+    <span>Prepared for the ToothMart founders</span>
+    <span>December 2026  ·  Version 1.0</span>
+  </div>
+</section>
+
+<!-- ============ CONTENTS ============ -->
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+
+<h2 class="section">Contents</h2>
+<p class="lead">This document explains how ToothMart will work, in simple terms. There is no technical knowledge needed to read it. A separate technical document covers the technology for the development team.</p>
+
+<ul class="toc">
+  <li><span class="n">1</span>ToothMart in one page</li>
+  <li><span class="n">2</span>The big picture</li>
+  <li><span class="n">3</span>Three types of customers</li>
+  <li><span class="n">4</span>How customers shop</li>
+  <li><span class="n">5</span>What customers will see</li>
+  <li><span class="n">6</span>Prices, offers and payments</li>
+  <li><span class="n">7</span>After the order is placed</li>
+  <li><span class="n">8</span>Returns and refunds</li>
+  <li><span class="n">9</span>Your admin panel</li>
+  <li><span class="n">10</span>Adding other vendors later</li>
+  <li><span class="n">11</span>How ToothMart beats competitors</li>
+  <li><span class="n">12</span>Rollout in three phases</li>
+  <li><span class="n">13</span>What we need from you</li>
+  <li><span class="n">14</span>Words used in this document</li>
+</ul>
+
+<div class="callout orange" style="margin-top:8mm">
+  <strong>How to read the flowcharts</strong>
+  Orange boxes are where a journey starts. Purple boxes are decisions or work done by your ToothMart team. Green boxes are a happy ending: the customer has what they wanted. Grey dashed boxes are exceptions or things that come later.
+</div>
+
+<!-- ============ 1. ONE PAGE ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">1</span>ToothMart in one page</h2>
+<p class="lead">ToothMart is an online dental store for India. It sells dental materials, instruments, equipment and oral-care products to dentists, dental students and everyday customers, on a website and a mobile app.</p>
+
+<h3>Who buys on ToothMart</h3>
+<div class="grid-3">
+  <div class="card orange"><div class="icon">D</div><h4>Dentists and clinics</h4><p>Buy materials, instruments and equipment for their practice, with professional prices, bulk discounts and GST invoices.</p></div>
+  <div class="card purple"><div class="icon">S</div><h4>Dental students</h4><p>Buy kits and instruments for each BDS year at student prices, after showing a college ID.</p></div>
+  <div class="card green"><div class="icon">C</div><h4>Everyday customers</h4><p>Buy toothbrushes, pastes, whitening, kids' oral care and denture care. No competitor serves this group today.</p></div>
+</div>
+
+<h3>Who sells on ToothMart</h3>
+<p><strong>At launch, only ToothMart sells.</strong> The platform is built so that other vendors (brands and distributors) can be switched on later without rebuilding anything. Every product will already show "Sold by ToothMart", so adding "Sold by" another vendor later is a setting, not a new project.</p>
+
+<h3>The four parts of the platform</h3>
+<div class="grid-4">
+  <div class="card"><h4>Website</h4><p class="small">The online store customers use on a computer or phone browser.</p></div>
+  <div class="card"><h4>Mobile app</h4><p class="small">Android and iPhone app with quick re-order and order alerts.</p></div>
+  <div class="card"><h4>Admin panel</h4><p class="small">Where your team manages products, prices, orders, customers and offers.</p></div>
+  <div class="card"><h4>Vendor panel <span class="badge b3">Later</span></h4><p class="small">Where outside vendors will manage their own products and orders.</p></div>
+</div>
+
+<h3>Our five promises to customers</h3>
+<ol class="steps">
+  <li><strong>Genuine products only</strong>, with the manufacturer and importer shown on every product.</li>
+  <li><strong>Expiry date shown</strong> on every consumable before you buy. No competitor does this today.</li>
+  <li><strong>Delivery date shown</strong> on every product, before you even enter a pincode.</li>
+  <li><strong>Real people on WhatsApp</strong> to answer questions and solve problems.</li>
+  <li><strong>Simple, fair returns</strong>, with refunds to your original payment method.</li>
+</ol>
+</section>
+
+<!-- ============ 2. BIG PICTURE ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">2</span>The big picture</h2>
+<p class="lead">Customers shop on the website, the app or WhatsApp. Everything flows into one ToothMart platform, which your team runs from the admin panel. Payments, couriers and messages are handled by trusted partners that connect automatically.</p>
+
+<figure class="diagram">
+<div class="bigpic">
+  <div class="bp-row">
+    <div class="bp-label">Who buys</div>
+    <div class="bp-items"><div class="bx soft">Dentists and clinics</div><div class="bx soft">Dental students</div><div class="bx soft">Everyday customers</div></div>
+  </div>
+  <div class="bp-arrow"></div>
+  <div class="bp-row">
+    <div class="bp-label">Where they shop</div>
+    <div class="bp-items"><div class="bx o">ToothMart website</div><div class="bx o">ToothMart app<br>Android and iPhone</div><div class="bx o">WhatsApp enquiries</div></div>
+  </div>
+  <div class="bp-arrow"></div>
+  <div class="bp-core">
+    <div class="bx grey side">Other vendors <small>(later phase)</small><span class="dash">&#8594;</span></div>
+    <div class="core">ToothMart platform<small>products · prices · customers · orders · payments · delivery</small></div>
+    <div class="side-spacer"></div>
+  </div>
+  <div class="bp-split"><div class="bp-arrow"></div><div class="bp-arrow"></div></div>
+  <div class="bp-bottom">
+    <div class="bp-group"><div class="bp-label">Your team</div>
+      <div class="bp-items"><div class="bx ps">Admin panel<br><small>products, orders, offers</small></div><div class="bx ps">Warehouse<br><small>pack and ship</small></div></div></div>
+    <div class="bp-group"><div class="bp-label">Partners, connected automatically</div>
+      <div class="bp-items"><div class="bx g">Payment gateway<br><small>UPI, cards, EMI</small></div><div class="bx g">Courier partners<br><small>pickup, tracking</small></div><div class="bx g">SMS, WhatsApp, email<br><small>alerts</small></div></div></div>
+  </div>
+</div>
+<figcaption>Figure 1. How the parts of ToothMart connect.</figcaption>
+</figure>
+
+<h3>What each partner does for you</h3>
+<div class="grid-5 compact">
+  <div class="card"><h4>Payment gateway</h4><p>Takes UPI, card, wallet and EMI payments safely.</p><p class="small">Razorpay (recommended), Cashfree, PayU</p></div>
+  <div class="card"><h4>Courier aggregator</h4><p>Books pickups, tracks parcels, collects COD cash.</p><p class="small">Shiprocket (recommended), Delhivery</p></div>
+  <div class="card"><h4>SMS and WhatsApp</h4><p>Sends login OTPs, order updates and offers.</p><p class="small">MSG91, Gupshup or Interakt</p></div>
+  <div class="card"><h4>Email</h4><p>Sends invoices, receipts and newsletters.</p><p class="small">Amazon SES or similar</p></div>
+  <div class="card"><h4>GST invoicing</h4><p>GST invoices, e-invoices and e-way bills.</p><p class="small">Built in, plus a GST provider</p></div>
+</div>
+</section>
+
+<!-- ============ 3. CUSTOMER TYPES ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">3</span>Three types of customers</h2>
+<p class="lead">Every customer signs up with their mobile number. They then tell us who they are. Dentists and students show proof once, and get their own prices and products from then on.</p>
+
+<table>
+  <thead><tr><th style="width:20%"></th><th>Everyday customer</th><th>Dental student</th><th>Dentist or clinic</th></tr></thead>
+  <tbody>
+    <tr><td><strong>How they join</strong></td><td>Mobile number and OTP</td><td>Mobile, OTP, college ID, BDS year</td><td>Mobile, OTP, Dental Council registration number and certificate</td></tr>
+    <tr><td><strong>Checked by</strong></td><td>No check needed</td><td>ToothMart team, in the admin panel</td><td>ToothMart team, in the admin panel</td></tr>
+    <tr><td><strong>What they see</strong></td><td>Oral-care and home products</td><td>Student kits, instruments, models, general products</td><td>Full catalogue, including professional-only items</td></tr>
+    <tr><td><strong>Prices</strong></td><td>Retail price</td><td>Student price</td><td>Professional price, quantity discounts, bulk quotes</td></tr>
+    <tr><td><strong>Home page</strong></td><td>Consumer home page</td><td>Student store</td><td>Professional home page, by speciality</td></tr>
+    <tr><td><strong>Invoice</strong></td><td>Normal invoice</td><td>Normal invoice</td><td>GST invoice with the clinic's GST number</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Why we check dentists</strong>
+  Some dental products, such as local anaesthetics, may only be sold to registered dentists under Indian drug and medical-device rules. Verification protects ToothMart's licence and lets us show professional prices only to professionals.
+</div>
+
+<h3>Sign-up and verification flow</h3>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  A["Signs in with mobile<br/>number and OTP"]:::o --> D{"Who are you?"}:::p
+  D -->|Everyday customer| E["Account ready at once"]:::g
+  D -->|Dental student| F["Uploads college ID<br/>and picks BDS year"]:::ps
+  D -->|Dentist or clinic| G["Enters Dental Council number<br/>and uploads certificate"]:::ps
+  F --> H{"ToothMart team checks<br/>in admin panel"}:::p
+  G --> H
+  H -->|Approved| I["Student or professional prices<br/>and products unlocked"]:::g
+  H -->|Something missing| J["Customer gets a message<br/>to upload again"]:::grey
+  J -.-> H
+  classDef o fill:#FC6B04,stroke:#D95700,color:#fff
+  classDef p fill:#5A23D8,stroke:#3E139E,color:#fff
+  classDef soft fill:#FFF1E6,stroke:#FC6B04,color:#1D1830
+  classDef ps fill:#F1EBFF,stroke:#5A23D8,color:#1D1830
+  classDef g fill:#E5F6EE,stroke:#12925A,color:#1D1830
+  classDef grey fill:#F3F2F7,stroke:#B9B5C8,color:#4A4560,stroke-dasharray:4 3
+</pre>
+<figcaption>Figure 2. While a student or dentist waits for approval, they can already buy general products.</figcaption>
+</figure>
+</section>
+
+<!-- ============ 4. SHOPPING JOURNEY ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">4</span>How customers shop</h2>
+<p class="lead">Shopping on ToothMart happens in four stages: find, decide, pay and receive. Each stage is designed to need as few taps as possible.</p>
+
+<figure class="diagram short">
+<pre class="mermaid">
+flowchart LR
+  subgraph S1["1. Find"]
+    direction TB
+    a1["Home page offers<br/>and categories"] --> a2["Search with<br/>suggestions"] --> a3["Filter by brand,<br/>price, speciality"]
+  end
+  subgraph S2["2. Decide"]
+    direction TB
+    b1["Product page: photos,<br/>price, expiry date,<br/>delivery date"] --> b2["Pick size or pack<br/>and quantity"] --> b3["Add to cart<br/>or Buy now"]
+  end
+  subgraph S3["3. Pay"]
+    direction TB
+    c1["Log in with OTP"] --> c2["Choose address,<br/>add GST number"] --> c3["Pay by UPI, card,<br/>EMI or COD"]
+  end
+  subgraph S4["4. Receive"]
+    direction TB
+    d1["Confirmation on<br/>WhatsApp and SMS"] --> d2["Live tracking"] --> d3["Delivered with<br/>GST invoice"] --> d4["Review and<br/>one-tap re-order"]
+  end
+  S1 --> S2 --> S3 --> S4
+  class a1,a2,a3 soft
+  class b1,b2,b3 ps
+  class c1,c2,c3 soft
+  class d1,d2,d3,d4 g
+  classDef soft fill:#FFF1E6,stroke:#FC6B04,color:#1D1830
+  classDef ps fill:#F1EBFF,stroke:#5A23D8,color:#1D1830
+  classDef g fill:#E5F6EE,stroke:#12925A,color:#1D1830
+</pre>
+<figcaption>Figure 3. The customer's shopping journey from first visit to re-order.</figcaption>
+</figure>
+
+<h3>What happens at each stage</h3>
+<div class="grid-4 compact">
+  <div class="card"><h4>1. Find</h4><ul>
+    <li>Categories by speciality: Endodontics, Orthodontics, Prosthodontics, Implants, Oral Surgery, Equipment and more.</li>
+    <li>Search understands spelling mistakes and dental short forms.</li>
+    <li>Filters for brand, price, discount, rating and "in stock".</li></ul></div>
+  <div class="card"><h4>2. Decide</h4><ul>
+    <li>Clear photos, videos and instructions.</li>
+    <li>Expiry date of the batch being shipped.</li>
+    <li>Expected delivery date, and whether COD is available.</li>
+    <li>Reviews from verified buyers, and a "Ask a question" box.</li></ul></div>
+  <div class="card"><h4>3. Pay</h4><ul>
+    <li>OTP login, so there is no password to remember.</li>
+    <li>Saved addresses and the clinic's GST number.</li>
+    <li>Coupons, and later ToothMart coins, applied in the cart.</li></ul></div>
+  <div class="card"><h4>4. Receive</h4><ul>
+    <li>WhatsApp and SMS at every step of delivery.</li>
+    <li>GST invoice downloadable from the account.</li>
+    <li>"Buy again" in one tap, for clinics that order the same items every month.</li></ul></div>
+</div>
+</section>
+
+<!-- ============ 5. WHAT CUSTOMERS SEE ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">5</span>What customers will see</h2>
+<p class="lead">These are the main pages of the ToothMart website and app, and what each page offers. Items marked <span class="badge b2">Phase 2</span> or <span class="badge b3">Phase 3</span> come after launch; everything else is ready at launch.</p>
+
+<div class="grid-2 compact">
+  <div class="card orange"><h4>Home page</h4><ul>
+    <li>Three versions: professional, student and consumer.</li>
+    <li>Offer banners, top brands and top categories.</li>
+    <li>Best sellers, new arrivals and deal of the day.</li>
+    <li>"Buy again" row for returning clinics.</li></ul></div>
+  <div class="card orange"><h4>Category and search pages</h4><ul>
+    <li>Filters: speciality, product type, brand, price, discount, rating, availability.</li>
+    <li>Sort by popularity, newest, price and discount.</li>
+    <li>Each product card shows price, discount, rating and delivery date.</li></ul></div>
+  <div class="card purple"><h4>Product page</h4><ul>
+    <li>Photos, video, specifications and instructions (PDF).</li>
+    <li>MRP, ToothMart price, and "price includes GST".</li>
+    <li>Size or pack table: add several sizes at once.</li>
+    <li>Quantity discounts: "Buy 5+, pay less each".</li>
+    <li>Expiry date, delivery date, COD and EMI badges.</li>
+    <li>"Get bulk price" and "Ask on WhatsApp" buttons.</li>
+    <li>Sold by, manufacturer and country of origin.</li></ul></div>
+  <div class="card purple"><h4>Cart and checkout</h4><ul>
+    <li>Coupon box and free-delivery progress bar.</li>
+    <li>OTP login, saved addresses, GST number.</li>
+    <li>Payment by UPI, card, net banking, wallet, EMI or COD.</li>
+    <li>Order summary with expected delivery date.</li></ul></div>
+  <div class="card"><h4>My account</h4><ul>
+    <li>Orders, live tracking and cancellation.</li>
+    <li>Return or replace with photo upload.</li>
+    <li>GST invoices, addresses and wishlist.</li>
+    <li>Verification status for dentists and students.</li>
+    <li>ToothMart coins and referral <span class="badge b2">Phase 2</span></li></ul></div>
+  <div class="card"><h4>Help and content</h4><ul>
+    <li>Help centre with common questions.</li>
+    <li>WhatsApp chat button on every page.</li>
+    <li>Blog and buying guides ("Best rotary files in India").</li>
+    <li>Brand pages and product videos.</li>
+    <li>Webinars and events <span class="badge b3">Phase 3</span></li></ul></div>
+</div>
+
+<h3>Special stores inside ToothMart</h3>
+<div class="grid-3">
+  <div class="card"><h4>Student store</h4><p class="small">Kits for each BDS year and subject, at student prices.</p></div>
+  <div class="card"><h4>Oral-care store</h4><p class="small">Products for families: brushes, pastes, whitening, kids, denture care.</p></div>
+  <div class="card"><h4>Clinic setup</h4><p class="small">Ready packages to open a new clinic, with a request form. Package prices are published in phase 3.</p></div>
+</div>
+</section>
+
+<!-- ============ 6. PRICES & PAYMENTS ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<div class="compact"><h2 class="section"><span class="section-num">6</span>Prices, offers and payments</h2>
+<p class="lead">One product can have different prices for consumers, students and dentists, plus lower prices for larger quantities. Your team controls every price from the admin panel.</p>
+
+<h3>How a price is worked out</h3>
+<ol class="steps">
+  <li><strong>Customer type price.</strong> Consumer, student or professional price.</li>
+  <li><strong>Quantity discount.</strong> For example, 1 to 4 pieces at ₹500 each, 5 or more at ₹470 each.</li>
+  <li><strong>Automatic offers.</strong> For example, "₹500 off on orders above ₹10,000".</li>
+  <li><strong>Coupon code</strong>, if the customer has one.</li>
+  <li><strong>ToothMart coins</strong> <span class="badge b2">Phase 2</span>. 1 coin = ₹1, earned on every order.</li>
+  <li><strong>GST</strong> is already included in the price shown, and is shown separately on the invoice.</li>
+</ol>
+
+<h3>Bulk orders for clinics, hospitals and colleges</h3>
+<figure class="diagram">
+<div class="hflow">
+  <div class="st o">Customer taps "Get bulk price"</div>
+  <div class="st ps">Request reaches the admin panel</div>
+  <div class="st ps">Team sends a quote with a special price</div>
+  <div class="st">Customer accepts on WhatsApp or email</div>
+  <div class="st">Pays by payment link or bank transfer</div>
+  <div class="st g">Order ships like any other order</div>
+</div>
+<figcaption>Figure 4. Bulk quote flow. The same flow is used for costly equipment such as dental chairs.</figcaption>
+</figure>
+
+<h3>Ways to pay</h3>
+<table>
+  <thead><tr><th style="width:26%">Payment method</th><th>How it works</th><th style="width:22%">When</th></tr></thead>
+  <tbody>
+    <tr><td><strong>UPI</strong></td><td>Google Pay, PhonePe, Paytm and any UPI app.</td><td><span class="badge b1">Launch</span></td></tr>
+    <tr><td><strong>Cards and net banking</strong></td><td>All major debit and credit cards and banks.</td><td><span class="badge b1">Launch</span></td></tr>
+    <tr><td><strong>EMI</strong></td><td>Pay in monthly instalments on credit cards; no-cost EMI on selected equipment.</td><td><span class="badge b1">Launch</span></td></tr>
+    <tr><td><strong>Cash on delivery</strong></td><td>Allowed up to a limit you set, only on pincodes where couriers accept COD. Large COD orders get a confirmation call.</td><td><span class="badge b1">Launch</span></td></tr>
+    <tr><td><strong>ToothMart wallet</strong></td><td>Refunds and coins can be kept in the wallet and used on the next order.</td><td><span class="badge b2">Phase 2</span></td></tr>
+    <tr><td><strong>Pay later for clinics</strong></td><td>Monthly bill for trusted, high-volume clinics.</td><td><span class="badge b3">Phase 3</span></td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<!-- ============ 7. AFTER ORDER ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<div class="compact"><h2 class="section"><span class="section-num">7</span>After the order is placed</h2>
+<p class="lead">Every order moves through the same six steps. The customer is told on WhatsApp and SMS at every step, so they never need to call and ask "where is my order?".</p>
+
+<figure class="diagram">
+<div class="hflow">
+  <div class="st o"><span class="k">Step 1</span>Order placed</div>
+  <div class="st"><span class="k">Step 2</span>Confirmed</div>
+  <div class="st"><span class="k">Step 3</span>Packed</div>
+  <div class="st"><span class="k">Step 4</span>Shipped</div>
+  <div class="st"><span class="k">Step 5</span>Out for delivery</div>
+  <div class="st g"><span class="k">Step 6</span>Delivered</div>
+</div>
+<div class="hflow-notes">
+  <div class="nt"><b>Before step 3:</b> the customer can cancel and is refunded in full.</div>
+  <div class="nt"><b>At step 5:</b> if delivery fails, the courier retries, then returns the parcel.</div>
+</div>
+<figcaption>Figure 5. The life of an order.</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th style="width:18%">Step</th><th>What happens</th><th style="width:32%">Customer receives</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Placed</strong></td><td>Payment is received, or a COD order is accepted.</td><td>Order confirmation with expected delivery date</td></tr>
+    <tr><td><strong>Confirmed</strong></td><td>System checks stock, and checks the buyer is verified for any professional-only item.</td><td>Nothing extra, unless there is a problem</td></tr>
+    <tr><td><strong>Packed</strong></td><td>Warehouse picks the batch with the earliest expiry first, packs it and prints the GST invoice.</td><td>"Your order is packed"</td></tr>
+    <tr><td><strong>Shipped</strong></td><td>Courier collects the parcel.</td><td>Tracking link on WhatsApp and SMS</td></tr>
+    <tr><td><strong>Out for delivery</strong></td><td>Courier is on the way.</td><td>"Arriving today" message</td></tr>
+    <tr><td><strong>Delivered</strong></td><td>Parcel handed over; COD cash collected if applicable.</td><td>Invoice by email, and a request for a review</td></tr>
+  </tbody>
+</table>
+
+<h3>How your warehouse team handles each order</h3>
+<figure class="diagram">
+<div class="hflow">
+  <div class="st o">New order alert in the admin panel</div>
+  <div class="st p">Professional-only item? System confirms the buyer is a verified dentist</div>
+  <div class="st">Pick list printed: earliest-expiry batch first</div>
+  <div class="st">Pack, print GST invoice and label</div>
+  <div class="st">Courier pickup booked automatically</div>
+  <div class="st g">Tracking sent to the customer</div>
+</div>
+<figcaption>Figure 6. Packing and shipping, as seen by the ToothMart team.</figcaption>
+</figure></div>
+</section>
+
+<!-- ============ 8. RETURNS ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">8</span>Returns and refunds</h2>
+<p class="lead">Customers start a return from their order in a few taps. Competitors' customers complain most about slow refunds and replacement-only policies, so ToothMart lets the customer choose a refund or a replacement.</p>
+
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  A["Customer taps Return<br/>or Replace, picks a reason,<br/>uploads photos"]:::o --> C{"Inside the window<br/>and returnable?"}:::p
+  C -->|No| N["Declined, with<br/>a clear reason"]:::grey
+  C -->|Yes| D["Courier pickup booked,<br/>warehouse checks item"]:::soft
+  D --> F{"Customer's<br/>choice"}:::p
+  F -->|Replacement| R["New item shipped"]:::g
+  F -->|Refund| M["Money back to the original<br/>payment or ToothMart wallet"]:::g
+  classDef o fill:#FC6B04,stroke:#D95700,color:#fff
+  classDef p fill:#5A23D8,stroke:#3E139E,color:#fff
+  classDef soft fill:#FFF1E6,stroke:#FC6B04,color:#1D1830
+  classDef g fill:#E5F6EE,stroke:#12925A,color:#1D1830
+  classDef grey fill:#F3F2F7,stroke:#B9B5C8,color:#4A4560,stroke-dasharray:4 3
+</pre>
+<figcaption>Figure 7. Return and refund flow.</figcaption>
+</figure>
+
+<div class="grid-2">
+  <div class="card"><h4>Rules your team sets in the admin panel</h4><ul>
+    <li>Return window, for example 7 days for unused items.</li>
+    <li>Damage window, for example 48 hours, with photos.</li>
+    <li>Which products can never be returned (for example, opened materials or items used on patients).</li>
+    <li>Whether a return pickup fee applies.</li></ul></div>
+  <div class="card green"><h4>One rule, shown everywhere</h4><p>Most competitors show different return days on different pages. On ToothMart the rule is set once in the admin panel, and the product page, help centre and policy page all read the same setting. They can never disagree.</p></div>
+</div>
+</section>
+
+<!-- ============ 9. ADMIN ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">9</span>Your admin panel</h2>
+<p class="lead">The admin panel is where your team runs ToothMart every day. Each staff member gets a login with only the sections they need. For example, packers see orders but not sales reports.</p>
+
+<div class="grid-3">
+  <div class="card orange"><div class="icon">1</div><h4>Dashboard</h4><p class="small">Today's sales, orders waiting to be packed, low stock, items close to expiry, pending verifications.</p></div>
+  <div class="card orange"><div class="icon">2</div><h4>Products</h4><p class="small">Add products one by one or upload an Excel sheet. Set photos, sizes, brand, category, and which customer types can buy each product.</p></div>
+  <div class="card orange"><div class="icon">3</div><h4>Prices and stock</h4><p class="small">Consumer, student and professional prices, quantity discounts, stock by batch with expiry dates, low-stock alerts.</p></div>
+  <div class="card purple"><div class="icon">4</div><h4>Orders</h4><p class="small">See, confirm, pack and ship orders. Print invoices and labels. Handle cancellations.</p></div>
+  <div class="card purple"><div class="icon">5</div><h4>Returns</h4><p class="small">Approve or decline returns, record quality checks, issue refunds or replacements.</p></div>
+  <div class="card purple"><div class="icon">6</div><h4>Customers</h4><p class="small">Customer list, order history, and the queue of dentists and students waiting for verification.</p></div>
+  <div class="card"><div class="icon" style="background:#2B2640">7</div><h4>Offers</h4><p class="small">Coupons, automatic cart discounts, deal of the day, flash sales, combo kits.</p></div>
+  <div class="card"><div class="icon" style="background:#2B2640">8</div><h4>Website content</h4><p class="small">Home-page banners, offer pages, blog posts, help-centre answers. No developer needed.</p></div>
+  <div class="card"><div class="icon" style="background:#2B2640">9</div><h4>Bulk quotes and leads</h4><p class="small">Bulk price requests, equipment enquiries and clinic-setup requests in one inbox.</p></div>
+  <div class="card green"><div class="icon">10</div><h4>Reports</h4><p class="small">Sales by day, product, brand and customer type. GST reports for your accountant.</p></div>
+  <div class="card green"><div class="icon">11</div><h4>Settings and policies</h4><p class="small">Free-delivery limit, COD limit, return window, shipping charges: set once, used everywhere.</p></div>
+  <div class="card green"><div class="icon">12</div><h4>Staff and permissions</h4><p class="small">Add staff, choose what each person can see and do, and see a log of who changed what.</p></div>
+</div>
+</section>
+
+<!-- ============ 10. VENDORS ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">10</span>Adding other vendors later</h2>
+<p class="lead">At launch, ToothMart is the only seller. Because the platform is built for many sellers from day one, you can invite brands and distributors in phase 3 by switching on the vendor panel. Nothing needs to be rebuilt.</p>
+
+<figure class="diagram">
+<div class="hflow">
+  <div class="st o">Vendor applies on the "Sell on ToothMart" page</div>
+  <div class="st">Uploads GST, drug licence, brand authorisation, bank details</div>
+  <div class="st p">ToothMart team verifies</div>
+  <div class="st ps">Vendor lists products with own price and stock</div>
+  <div class="st">Customer orders; vendor packs; courier picks up</div>
+  <div class="st g">ToothMart pays the vendor after its commission</div>
+</div>
+<div class="hflow-notes">
+  <div class="nt"><b>If verification fails:</b> the vendor is told exactly what is missing and can apply again.</div>
+</div>
+<figcaption>Figure 8. How a vendor joins and gets paid.</figcaption>
+</figure>
+
+<div class="grid-2">
+  <div class="card"><h4>What is already ready at launch</h4><ul>
+    <li>Every product shows "Sold by ToothMart".</li>
+    <li>One product can have offers from several sellers.</li>
+    <li>Orders can be split by seller automatically.</li>
+    <li>A record of what is owed to each seller.</li></ul></div>
+  <div class="card purple"><h4>What vendors get in phase 3</h4><ul>
+    <li>Their own vendor panel: products, stock, orders, returns.</li>
+    <li>Payment reports and settlements on a fixed cycle.</li>
+    <li>Ratings and an "Authorised distributor" badge.</li>
+    <li>Commission rates published openly, which Dentalkart does not do.</li></ul></div>
+</div>
+
+<div class="callout">
+  <strong>A customer order with two sellers</strong>
+  If a dentist buys a composite from ToothMart and an autoclave from a vendor in one order, they pay once. ToothMart then splits the order: each seller packs its own item, and the customer tracks two parcels from the same order page.
+</div>
+</section>
+
+<!-- ============ 11. COMPETITION ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">11</span>How ToothMart beats competitors</h2>
+<p class="lead">We reviewed eight dental stores, including Dentalkart, the market leader. Dentalkart is big, but its customers complain about late deliveries, hard-to-reach support and slow refunds. ToothMart is designed around those gaps.</p>
+
+<table>
+  <thead><tr><th style="width:27%">Area</th><th>Dentalkart today</th><th>ToothMart</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Who can buy</strong></td><td>Professionals only (registration number required)</td><td>Dentists, students and everyday customers, each with their own store</td></tr>
+    <tr><td><strong>Expiry date</strong></td><td>Not shown</td><td>Shown on every consumable before buying</td></tr>
+    <tr><td><strong>Delivery date</strong></td><td>Only after entering a pincode</td><td>Shown on every product straight away</td></tr>
+    <tr><td><strong>Support</strong></td><td>Phone 10am to 7pm; no chat or WhatsApp on the site</td><td>WhatsApp on every page, callback request, ticket status in account</td></tr>
+    <tr><td><strong>Returns</strong></td><td>Replacement first; refunds often become coupons; ₹95 fee under ₹2,500</td><td>Customer chooses refund or replacement; refund to original payment</td></tr>
+    <tr><td><strong>Loyalty coins</strong></td><td>Coin value cut from ₹1 to ₹0.50; complicated limits</td><td>1 coin = ₹1, simple rules that stay the same</td></tr>
+    <tr><td><strong>Free delivery</strong></td><td>Above ₹3,000 (₹499 for paid members)</td><td>One lower limit for everyone (we suggest about ₹999)</td></tr>
+    <tr><td><strong>Equipment service</strong></td><td>No repair or AMC service</td><td>Repair booking and AMC plans with published rates (phase 3)</td></tr>
+    <tr><td><strong>Vendors</strong></td><td>Supplier form only; commission not published</td><td>Full vendor panel, published commission (phase 3)</td></tr>
+  </tbody>
+</table>
+
+<h3>Good ideas we are borrowing from other stores</h3>
+<ul>
+  <li><strong>PinkBlue:</strong> automatic loyalty tiers based on spending, and saved re-order lists for clinics.</li>
+  <li><strong>Dental Stall:</strong> a table to add several sizes of one product at once.</li>
+  <li><strong>Best Dental Deals:</strong> quote requests for equipment, no-cost EMI, published service rates.</li>
+  <li><strong>Dentmark:</strong> student kits for each BDS year, repair requests with photos, clinic packages.</li>
+  <li><strong>Amplemeds:</strong> a one-page quick order form, and questions and answers on products.</li>
+  <li><strong>Dentosky:</strong> dentist licence check at sign-up, and WhatsApp enquiry on each product.</li>
+</ul>
+</section>
+
+<!-- ============ 12. PHASES ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">12</span>Rollout in three phases</h2>
+<p class="lead">ToothMart launches with everything needed to sell well and look trustworthy. Loyalty and clinic tools follow in phase 2, and vendors and services in phase 3. Exact dates will be agreed in the project plan.</p>
+
+<div class="phases">
+  <div class="phase p1">
+    <div class="ph-head">Phase 1: Launch</div>
+    <div class="ph-tag">Sell well from day one</div>
+    <ul>
+      <li>Website for all three customer types</li>
+      <li>OTP sign-up and dentist/student verification</li>
+      <li>Categories, search and filters</li>
+      <li>Product pages with expiry and delivery date</li>
+      <li>Three price levels and quantity discounts</li>
+      <li>Bulk quote requests</li>
+      <li>Cart, coupons, all payment methods, COD rules</li>
+      <li>GST invoices</li>
+      <li>Order tracking, cancellations, returns</li>
+      <li>WhatsApp, SMS and email alerts</li>
+      <li>Student store and oral-care store</li>
+      <li>Blog, help centre, policies</li>
+      <li>Full admin panel</li>
+      <li>Built ready for vendors</li>
+    </ul>
+  </div>
+  <div class="phase p2">
+    <div class="ph-head">Phase 2: Grow</div>
+    <div class="ph-tag">Bring customers back</div>
+    <ul>
+      <li>Android and iPhone apps</li>
+      <li>ToothMart coins and wallet</li>
+      <li>Automatic loyalty tiers</li>
+      <li>Optional paid membership</li>
+      <li>Refer and earn</li>
+      <li>Quick order pad and saved lists</li>
+      <li>Monthly auto re-order for clinics</li>
+      <li>Cart-value discounts, flash sales, combo kits</li>
+      <li>Equipment compare and no-cost EMI store</li>
+      <li>Product questions and answers</li>
+      <li>Personalised home page by speciality</li>
+    </ul>
+  </div>
+  <div class="phase p3">
+    <div class="ph-head">Phase 3: Expand</div>
+    <div class="ph-tag">Become the dental marketplace</div>
+    <ul>
+      <li>Vendor sign-up and vendor panel</li>
+      <li>Commission and vendor payouts</li>
+      <li>Equipment repair booking</li>
+      <li>AMC plans with published rates</li>
+      <li>Spare parts finder</li>
+      <li>Refurbished equipment</li>
+      <li>Clinic setup packages with prices</li>
+      <li>Pay later for clinics</li>
+      <li>Webinars and events</li>
+      <li>Hindi and regional languages</li>
+    </ul>
+  </div>
+</div>
+</section>
+
+<!-- ============ 13. NEEDS ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">13</span>What we need from you</h2>
+<p class="lead">To build and launch on time, we need some documents and accounts from you, and a few business decisions.</p>
+
+<div class="grid-2">
+  <div class="card"><h4>Documents and accounts</h4>
+  <ul class="checklist">
+    <li>Company details, GST number and PAN</li>
+    <li>Drug licence (needed to sell medicines such as anaesthetics)</li>
+    <li>Brand authorisation letters, where available</li>
+    <li>Product list in Excel: name, brand, sizes, MRP, prices, HSN code, GST rate</li>
+    <li>Product photos, or permission to use brand photos</li>
+    <li>Bank account for payment gateway sign-up</li>
+    <li>Warehouse address(es) for courier pickups</li>
+    <li>Business WhatsApp number and support email</li>
+    <li>Domain name (for example toothmart.in) and logo files</li>
+    <li>Name of the grievance officer (required by India's e-commerce rules)</li>
+  </ul></div>
+  <div class="card orange"><h4>Decisions to make, with our suggestion</h4>
+  <table style="margin:0">
+    <tbody>
+      <tr><td><strong>Free delivery above</strong></td><td>About ₹999 for everyone</td></tr>
+      <tr><td><strong>Highest COD order</strong></td><td>₹10,000, with a call above ₹5,000</td></tr>
+      <tr><td><strong>Return window</strong></td><td>7 days unused; 48 hours for damage</td></tr>
+      <tr><td><strong>Coin value</strong> (phase 2)</td><td>1 coin = ₹1, used for up to 10% of a cart</td></tr>
+      <tr><td><strong>Student discount</strong></td><td>A fixed % on the student store</td></tr>
+      <tr><td><strong>Consumer range</strong></td><td>Start with about 200 oral-care products</td></tr>
+      <tr><td><strong>First cities for fast delivery</strong></td><td>Cities near your warehouse</td></tr>
+    </tbody>
+  </table></div>
+</div>
+</section>
+
+<!-- ============ 14. GLOSSARY ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Platform Plan</div></div>
+<h2 class="section"><span class="section-num">14</span>Words used in this document</h2>
+<p class="lead">A short guide to the terms in this plan.</p>
+<table>
+  <thead><tr><th style="width:26%">Term</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Admin panel</strong></td><td>The private website your team uses to run ToothMart.</td></tr>
+    <tr><td><strong>AMC</strong></td><td>Annual maintenance contract: a yearly service plan for equipment.</td></tr>
+    <tr><td><strong>Batch and expiry</strong></td><td>Products made at the same time share a batch number and expiry date.</td></tr>
+    <tr><td><strong>Bulk quote</strong></td><td>A special price offered for a large order.</td></tr>
+    <tr><td><strong>COD</strong></td><td>Cash on delivery: the customer pays the courier when the parcel arrives.</td></tr>
+    <tr><td><strong>Commission</strong></td><td>The share ToothMart keeps when a vendor sells through it.</td></tr>
+    <tr><td><strong>EMI</strong></td><td>Paying for a purchase in monthly instalments.</td></tr>
+    <tr><td><strong>GST invoice</strong></td><td>A tax invoice that a clinic can use to claim GST input credit.</td></tr>
+    <tr><td><strong>HSN code</strong></td><td>The government code for a product type, used to decide its GST rate.</td></tr>
+    <tr><td><strong>MRP</strong></td><td>Maximum retail price printed on the pack.</td></tr>
+    <tr><td><strong>OTP</strong></td><td>One-time password sent by SMS or WhatsApp to log in safely.</td></tr>
+    <tr><td><strong>Pincode check</strong></td><td>Checking whether couriers deliver to an area, and how fast.</td></tr>
+    <tr><td><strong>SKU</strong></td><td>One exact product version, for example "Composite A2, 4 g syringe".</td></tr>
+    <tr><td><strong>Vendor</strong></td><td>Another company that sells its products on ToothMart (phase 3).</td></tr>
+    <tr><td><strong>Verification</strong></td><td>Checking that a dentist or student is who they say they are.</td></tr>
+  </tbody>
+</table>
+
+<div class="callout orange" style="margin-top:8mm">
+  <strong>Next step</strong>
+  Please review this plan and mark anything you would like to change. Once you agree on the phase 1 scope and the decisions in section 13, we will share the project schedule and the screen designs.
+</div>
+</section>
+
+<script src="../vendor/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      fontFamily: 'Segoe UI, Arial, sans-serif',
+      fontSize: '15px',
+      primaryColor: '#FFF1E6', primaryBorderColor: '#FC6B04', primaryTextColor: '#1D1830',
+      lineColor: '#5A23D8', secondaryColor: '#F1EBFF', tertiaryColor: '#FAF8FD',
+      clusterBkg: '#FAF8FD', clusterBorder: '#D9CBFF', edgeLabelBackground: '#ffffff'
+    },
+    flowchart: { curve: 'basis', htmlLabels: true, padding: 14, nodeSpacing: 28, rankSpacing: 42, useMaxWidth: true }
+  });
+  mermaid.run().then(() => document.body.setAttribute('data-ready', '1'));
+</script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ToothMart – Technical Architecture and System Design</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  @page { @bottom-left { content: "ToothMart  |  Technical Architecture and System Design"; } }
+  @page cover { @bottom-left { content: none; } @bottom-right { content: none; } }
+  .cover .logo-wrap img {
+    -webkit-mask-image: radial-gradient(ellipse 60% 50% at center, #000 60%, transparent 100%);
+            mask-image: radial-gradient(ellipse 60% 50% at center, #000 60%, transparent 100%);
+  }
+  pre.code {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: 8.4pt; line-height: 1.45;
+    background: #1D1830; color: #EDEAF7; padding: 4mm 5mm; border-radius: 2.5mm; margin: 2mm 0 4mm;
+    white-space: pre; break-inside: avoid;
+  }
+  pre.code .c { color: #9A95AD; }
+  pre.code .k { color: #FFB27A; }
+  table td code { font-size: 8.3pt; }
+  .kv td:first-child { width: 30%; font-weight: 600; }
+</style>
+</head>
+<body class="compact">
+
+<!-- ============ COVER ============ -->
+<section class="cover" style="background:#FC6B04">
+  <div class="bubble" style="width:120mm;height:120mm;right:-40mm;top:-40mm"></div>
+  <div class="bubble" style="width:80mm;height:80mm;left:-30mm;bottom:40mm"></div>
+  <div class="logo-wrap"><img src="../assets/toothmart-logo.jpg" alt="ToothMart"></div>
+  <div class="cover-text">
+    <div class="doc-kicker">Technical Architecture</div>
+    <h1>Technology, system design and flows</h1>
+    <div class="doc-sub">The recommended stack, architecture, data model, core flows, integrations, security, infrastructure and roadmap for the ToothMart multi-vendor dental commerce platform.</div>
+  </div>
+  <div class="cover-meta">
+    <span>For the engineering team and technical reviewers</span>
+    <span>December 2026  ·  Version 1.0</span>
+  </div>
+</section>
+
+<!-- ============ CONTENTS ============ -->
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section">Contents</h2>
+<p class="lead">This document turns the ToothMart platform plan into a buildable design. It is written for engineers, architects and technical reviewers. The business view of the same platform is in the companion document, "ToothMart – Platform Plan".</p>
+
+<ul class="toc">
+  <li><span class="n">1</span>Architecture summary and key decisions</li>
+  <li><span class="n">2</span>Technology stack</li>
+  <li><span class="n">3</span>System architecture</li>
+  <li><span class="n">4</span>Backend modules</li>
+  <li><span class="n">5</span>Data model</li>
+  <li><span class="n">6</span>Identity and verification flow</li>
+  <li><span class="n">7</span>Checkout and payment flow</li>
+  <li><span class="n">8</span>Order lifecycle and multi-vendor split</li>
+  <li><span class="n">9</span>Pricing, tax and inventory</li>
+  <li><span class="n">10</span>Search and catalogue</li>
+  <li><span class="n">11</span>Integrations</li>
+  <li><span class="n">12</span>API design</li>
+  <li><span class="n">13</span>Security, compliance and privacy</li>
+  <li><span class="n">14</span>Infrastructure and DevOps</li>
+  <li><span class="n">15</span>Non-functional requirements</li>
+  <li><span class="n">16</span>Roadmap, team and risks</li>
+</ul>
+
+<div class="callout" style="margin-top:8mm">
+  <strong>Scope</strong>
+  ToothMart is a B2B2C dental commerce platform for India. It has three buyer types (consumer, student, verified dentist) and one seller at launch (ToothMart). The data model and order flow support many sellers from day one. Channels: web storefront, Android and iOS apps, admin portal and, in phase 3, a vendor portal.
+</div>
+
+<!-- ============ 1. SUMMARY ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">1</span>Architecture summary and key decisions</h2>
+<p class="lead">ToothMart is built as a modular monolith in .NET 10 behind a Next.js storefront and admin portal. It runs on Azure in the Central India region, with SQL Server as the system of record, Redis for hot data, Typesense for search and Azure Service Bus for events. This gives one deployable backend with clear module boundaries that can be split into services later if scale demands it.</p>
+
+<h3>Design principles</h3>
+<div class="grid-3">
+  <div class="card orange"><h4>Marketplace-ready from day one</h4><p>Every price, stock record, order line and payout belongs to a seller. At launch, all of these point to ToothMart, so enabling vendors is configuration, not migration.</p></div>
+  <div class="card orange"><h4>One source of truth for policy</h4><p>Shipping thresholds, COD limits, return windows and coin rules live in one settings module. The storefront, emails and help pages all read from it.</p></div>
+  <div class="card purple"><h4>Modular monolith first</h4><p>Modules own their SQL schema, follow Clean Architecture and talk through contracts and domain events. This is faster to build and run than microservices, and modules can be extracted later.</p></div>
+  <div class="card purple"><h4>Event-driven side effects</h4><p>Notifications, invoices, shipments and search indexing run asynchronously from a transactional outbox, so checkout stays fast and nothing is lost.</p></div>
+  <div class="card"><h4>Regulation built in</h4><p>Professional-only gating, batch and expiry traceability, GST, e-commerce rules and India's data protection law are designed into the model, not added later.</p></div>
+  <div class="card"><h4>Fast on Indian mobile networks</h4><p>Server-rendered pages, CDN caching and image optimisation keep the storefront usable on 4G and low-end Android phones.</p></div>
+</div>
+
+<h3>Key architecture decisions</h3>
+<table>
+  <thead><tr><th style="width:26%">Decision</th><th>Choice</th><th style="width:36%">Main reason</th></tr></thead>
+  <tbody>
+    <tr><td>Backend style</td><td>Modular monolith, Clean Architecture per module</td><td>Small team, single deployment, clear seams for later extraction</td></tr>
+    <tr><td>Backend runtime</td><td>.NET 10 (LTS), ASP.NET Core</td><td>Performance, long-term support, team expertise</td></tr>
+    <tr><td>Web frontend</td><td>Next.js (App Router) with React Server Components</td><td>SEO, fast first paint, same stack as the market leader</td></tr>
+    <tr><td>Mobile</td><td>React Native with Expo</td><td>Shares TypeScript, API client and validation with the web</td></tr>
+    <tr><td>Database</td><td>SQL Server 2025 (Azure SQL Database)</td><td>Strong transactions, JSON and full-text support, team expertise</td></tr>
+    <tr><td>Search</td><td>Typesense</td><td>Typo tolerance, facets and synonyms at low cost and latency</td></tr>
+    <tr><td>Async messaging</td><td>Azure Service Bus with transactional outbox</td><td>Reliable at-least-once events without dual writes</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============ 2. STACK ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">2</span>Technology stack</h2>
+<p class="lead">Each layer has a recommended choice and a fallback. The recommendations favour managed services, so a small team spends its time on product features rather than on running infrastructure.</p>
+
+<table class="orange">
+  <thead><tr><th style="width:19%">Layer</th><th style="width:33%">Recommended</th><th style="width:22%">Alternative</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Web storefront</strong></td><td>Next.js (App Router, RSC, ISR), TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, Zustand</td><td>Remix</td><td>SEO-friendly server rendering, incremental static pages for categories</td></tr>
+    <tr><td><strong>Admin and vendor portals</strong></td><td>Next.js app in the same monorepo; shadcn/ui, TanStack Table, React Hook Form, Zod</td><td>React + Vite SPA</td><td>Shared design system and API client with the storefront</td></tr>
+    <tr><td><strong>Mobile apps</strong></td><td>React Native + Expo (EAS Build, OTA updates), Expo Router</td><td>Flutter</td><td>One TypeScript codebase for Android and iOS</td></tr>
+    <tr><td><strong>Backend API</strong></td><td>.NET 10, ASP.NET Core, EF Core 10 (writes), Dapper (read queries), FluentValidation</td><td>Node.js (NestJS)</td><td>High throughput, strong typing, mature ecosystem</td></tr>
+    <tr><td><strong>Database</strong></td><td>SQL Server 2025 on Azure SQL Database (General Purpose, zone-redundant)</td><td>PostgreSQL 17</td><td>ACID orders and payments; PostgreSQL if licence cost matters more</td></tr>
+    <tr><td><strong>Cache and sessions</strong></td><td>Azure Cache for Redis</td><td>Self-hosted Redis</td><td>Carts, price cache, OTP throttling, rate limits</td></tr>
+    <tr><td><strong>Search</strong></td><td>Typesense (Cloud or container)</td><td>Elasticsearch / Azure AI Search</td><td>Fast faceted search with typo tolerance and synonyms</td></tr>
+    <tr><td><strong>Messaging</strong></td><td>Azure Service Bus + outbox (Wolverine or MassTransit)</td><td>RabbitMQ</td><td>Reliable events, retries, dead-letter queues</td></tr>
+    <tr><td><strong>Background jobs</strong></td><td>Hangfire (SQL Server storage)</td><td>Quartz.NET</td><td>Scheduled jobs: settlements, expiry alerts, abandoned carts</td></tr>
+    <tr><td><strong>Files and media</strong></td><td>Azure Blob Storage + Azure Front Door CDN; image resizing at the edge</td><td>AWS S3 + CloudFront</td><td>Product images, IFU PDFs, invoices, verification documents</td></tr>
+    <tr><td><strong>Identity</strong></td><td>In-house Identity module: phone OTP, JWT access tokens, rotating refresh tokens; staff TOTP 2FA</td><td>Keycloak</td><td>Full control of the OTP and verification UX</td></tr>
+    <tr><td><strong>Observability</strong></td><td>OpenTelemetry to Azure Monitor / Application Insights; Sentry for web and mobile</td><td>Grafana stack</td><td>Traces across API, workers and frontends</td></tr>
+    <tr><td><strong>CI/CD and IaC</strong></td><td>GitHub Actions, Azure Container Registry, Bicep; xUnit, Testcontainers, Playwright, k6</td><td>Azure DevOps, Terraform</td><td>Repeatable environments, automated tests and deploys</td></tr>
+  </tbody>
+</table>
+</section>
+
+<!-- ============ 3. SYSTEM ARCHITECTURE ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">3</span>System architecture</h2>
+<p class="lead">All traffic enters through Azure Front Door, which provides the CDN and web application firewall. The Next.js apps render pages and call the .NET API. The API writes to SQL Server and publishes events through an outbox; workers consume those events to talk to external partners.</p>
+
+<figure class="diagram">
+<div class="bigpic">
+  <div class="bp-row"><div class="bp-label">Clients</div>
+    <div class="bp-items"><div class="bx soft">Web storefront<br><small>browser</small></div><div class="bx soft">Android and iOS apps<br><small>React Native</small></div><div class="bx soft">Admin portal<br><small>ToothMart staff</small></div><div class="bx grey">Vendor portal<br><small>phase 3</small></div></div></div>
+  <div class="bp-arrow"></div>
+  <div class="core" style="margin:0 25%">Azure Front Door<small>CDN · WAF · TLS · bot protection</small></div>
+  <div class="bp-arrow"></div>
+  <div class="bp-row"><div class="bp-label">Azure Container Apps (Central India)</div>
+    <div class="bp-items"><div class="bx o">Next.js storefront<br><small>SSR · ISR</small></div><div class="bx o">Next.js admin + vendor<br><small>portal</small></div><div class="bx o">.NET 10 API<br><small>modular monolith</small></div><div class="bx o">.NET workers<br><small>events · Hangfire jobs</small></div></div></div>
+  <div class="bp-split"><div class="bp-arrow"></div><div class="bp-arrow"></div></div>
+  <div class="bp-bottom">
+    <div class="bp-group"><div class="bp-label">Data</div>
+      <div class="bp-items"><div class="bx ps">Azure SQL<br><small>SQL Server 2025</small></div><div class="bx ps">Redis<br><small>cache, carts</small></div><div class="bx ps">Typesense<br><small>search</small></div></div>
+      <div class="bp-items" style="margin-top:2mm"><div class="bx ps">Service Bus<br><small>events, outbox</small></div><div class="bx ps">Blob Storage<br><small>media, invoices</small></div></div></div>
+    <div class="bp-group"><div class="bp-label">External partners (via workers and webhooks)</div>
+      <div class="bp-items"><div class="bx g">Razorpay<br><small>payments</small></div><div class="bx g">Shiprocket<br><small>shipping</small></div><div class="bx g">MSG91 · WhatsApp<br><small>messages</small></div></div>
+      <div class="bp-items" style="margin-top:2mm"><div class="bx g">Email<br><small>ACS or SES</small></div><div class="bx g">GST provider<br><small>e-invoice, e-way bill</small></div><div class="bx g">Analytics<br><small>GA4, Clarity</small></div></div></div>
+  </div>
+</div>
+<figcaption>Figure 1. High-level system architecture. Next.js renders web pages and calls the API; mobile apps call the API through Front Door. The API writes to SQL Server and publishes events through an outbox to Service Bus; workers consume them and call partners. Razorpay and Shiprocket send webhooks back to the API.</figcaption>
+</figure>
+
+<h3>Request paths</h3>
+<ul>
+  <li><strong>Browse:</strong> Front Door serves cached category and product pages (ISR, revalidated on product events). Personal data such as price tier, cart and delivery date is fetched client-side from the API.</li>
+  <li><strong>Search:</strong> the storefront calls the API, which queries Typesense with filters for the buyer's type, then merges live price and stock from Redis.</li>
+  <li><strong>Checkout:</strong> always goes to the API and SQL Server, never to a cache, so prices and stock are authoritative.</li>
+  <li><strong>Side effects:</strong> messages, invoices, courier bookings and search updates run in workers from Service Bus events.</li>
+</ul>
+</section>
+
+<!-- ============ 4. MODULES ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">4</span>Backend modules</h2>
+<p class="lead">The backend is one .NET solution split into modules. Each module has its own database schema, its own domain model and a public contract. Modules never read each other's tables; they call each other's contracts or react to each other's events.</p>
+
+<table>
+  <thead><tr><th style="width:18%">Module</th><th>Responsibility</th><th style="width:30%">Publishes events</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Identity</strong></td><td>OTP login, tokens, staff accounts, roles and permissions, 2FA</td><td><code>UserRegistered</code></td></tr>
+    <tr><td><strong>Customers</strong></td><td>Buyer type, profiles, addresses, GSTIN, dentist and student verification</td><td><code>VerificationApproved</code>, <code>VerificationRejected</code></td></tr>
+    <tr><td><strong>Catalog</strong></td><td>Products, variants (SKUs), brands, categories, attributes, media, visibility rules, Rx flag</td><td><code>ProductPublished</code>, <code>ProductUpdated</code></td></tr>
+    <tr><td><strong>Sellers</strong></td><td>Seller accounts and KYC, offers (seller × SKU), commission plans</td><td><code>SellerApproved</code>, <code>OfferChanged</code></td></tr>
+    <tr><td><strong>Pricing</strong></td><td>Price lists per buyer group, tier prices, promotions, coupons, cart-value slabs</td><td><code>PriceChanged</code></td></tr>
+    <tr><td><strong>Inventory</strong></td><td>Warehouses, batches with expiry, reservations, FEFO allocation, low-stock and near-expiry alerts</td><td><code>StockChanged</code>, <code>BatchNearExpiry</code></td></tr>
+    <tr><td><strong>Cart and Checkout</strong></td><td>Cart, re-pricing, serviceability and COD rules, checkout session</td><td><code>CheckoutStarted</code></td></tr>
+    <tr><td><strong>Orders</strong></td><td>Orders, seller orders, order lines, state machine, cancellations</td><td><code>OrderPlaced</code>, <code>OrderStatusChanged</code></td></tr>
+    <tr><td><strong>Payments</strong></td><td>Razorpay orders, webhooks, refunds, COD reconciliation, payment links for quotes</td><td><code>PaymentCaptured</code>, <code>RefundProcessed</code></td></tr>
+    <tr><td><strong>Fulfilment</strong></td><td>Pick lists, packing, shipments, courier booking, tracking updates, RTO</td><td><code>Shipped</code>, <code>Delivered</code></td></tr>
+    <tr><td><strong>Returns</strong></td><td>Return and replace requests, pickup, QC result, refund or replacement</td><td><code>ReturnApproved</code>, <code>ReturnCompleted</code></td></tr>
+    <tr><td><strong>Invoicing</strong></td><td>GST invoice numbering, PDFs, credit notes, e-invoice IRN and e-way bill via GSP</td><td><code>InvoiceIssued</code></td></tr>
+    <tr><td><strong>Loyalty</strong></td><td>Wallet and coin ledger, tiers, membership, referrals (phase 2)</td><td><code>CoinsCredited</code></td></tr>
+    <tr><td><strong>Settlements</strong></td><td>Seller ledger, commission, TCS/TDS, payout cycles (phase 3)</td><td><code>PayoutReleased</code></td></tr>
+    <tr><td><strong>Engagement</strong></td><td>Reviews, Q&amp;A, wishlist, bulk quotes and leads, service requests</td><td><code>QuoteAccepted</code></td></tr>
+    <tr><td><strong>Content</strong></td><td>Banners, CMS pages, blog, help centre, policy settings</td><td><code>ContentPublished</code></td></tr>
+    <tr><td><strong>Notifications</strong></td><td>Templates and delivery over WhatsApp, SMS, email and push; consent and opt-out</td><td>none (consumer only)</td></tr>
+  </tbody>
+</table>
+
+
+</section>
+
+<!-- ============ 5. DATA MODEL ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">5</span>Data model</h2>
+<p class="lead">The central idea is the <strong>offer</strong>: a seller's price and stock for one SKU. Products and SKUs describe what an item is; offers describe who sells it, at what price and from which batches. An order is split into one seller order per seller, and each seller order ships separately.</p>
+
+<figure class="diagram">
+<pre class="mermaid">
+erDiagram
+  USER ||--|| CUSTOMER_PROFILE : has
+  USER ||--o{ ADDRESS : saves
+  CUSTOMER_PROFILE ||--o{ VERIFICATION_DOC : uploads
+  BRAND ||--o{ PRODUCT : makes
+  CATEGORY ||--o{ PRODUCT : groups
+  PRODUCT ||--o{ SKU : "has variants"
+  SELLER ||--o{ OFFER : lists
+  SKU ||--o{ OFFER : "sold as"
+  OFFER ||--o{ PRICE_TIER : "priced by"
+  OFFER ||--o{ STOCK_BATCH : "stocked in"
+  USER ||--o{ ORDER : places
+  ORDER ||--|{ SELLER_ORDER : "splits into"
+  SELLER ||--o{ SELLER_ORDER : fulfils
+  SELLER_ORDER ||--|{ ORDER_LINE : contains
+  ORDER_LINE }o--|| OFFER : buys
+  ORDER_LINE }o--o| STOCK_BATCH : "allocated from"
+  SELLER_ORDER ||--o{ SHIPMENT : "ships as"
+  ORDER ||--o{ PAYMENT : "paid by"
+  ORDER_LINE ||--o{ RETURN_REQUEST : "may have"
+  SELLER_ORDER ||--o| INVOICE : billed
+  SELLER ||--o{ LEDGER_ENTRY : earns
+  USER ||--o{ WALLET_ENTRY : holds
+  PRODUCT ||--o{ REVIEW : receives
+
+</pre>
+<figcaption>Figure 2. Core entities. Every money and stock record carries a seller; at launch that seller is ToothMart.</figcaption>
+</figure>
+</section>
+
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h3 style="margin-top:0">Data model rules</h3>
+<table class="kv">
+  <thead><tr><th>Rule</th><th>Detail</th></tr></thead>
+  <tbody>
+    <tr><td>Money</td><td><code>decimal(18,2)</code> in INR; prices stored tax-inclusive with the GST rate on the SKU; tax split computed at order time and frozen on the order line.</td></tr>
+    <tr><td>Frozen order data</td><td>Order lines copy name, SKU, HSN, price, tax, seller and batch at purchase time, so later catalogue edits never change past orders or invoices.</td></tr>
+    <tr><td>Identifiers</td><td>Sequential GUIDs (v7) for keys; human-readable order numbers (<code>TM-2612-000123</code>) and gap-free invoice series per seller and financial year.</td></tr>
+    <tr><td>Soft delete and audit</td><td>Catalogue and customer data use soft delete; every write records who and when; admin actions go to an append-only audit log.</td></tr>
+    <tr><td>Ledgers, not balances</td><td>Wallet coins and seller earnings are append-only ledger entries; balances are sums (cached), which makes reconciliation and audits simple.</td></tr>
+    <tr><td>Concurrency</td><td>Row-version columns on stock, offers and orders; stock reservation uses an atomic conditional update.</td></tr>
+    <tr><td>Schemas</td><td>One SQL schema per module (<code>catalog</code>, <code>orders</code>, <code>payments</code> …) in a single database; cross-module reads go through contracts or read models.</td></tr>
+    <tr><td>Sensitive data</td><td>Verification documents in a private Blob container, served by short-lived signed URLs; licence numbers and GSTIN encrypted at column level.</td></tr>
+  </tbody>
+</table>
+
+<h3>Buyer-type visibility</h3>
+<p>Each SKU carries a visibility set (<code>consumer</code>, <code>student</code>, <code>dentist</code>) and a <code>professional_only</code> flag. The API applies these rules in three places, so a restricted item can never be bought by the wrong buyer:</p>
+<ol>
+  <li><strong>Search and listing:</strong> Typesense filter on the buyer's group.</li>
+  <li><strong>Product page:</strong> the price and add-to-cart button are hidden unless the buyer qualifies; a "verify to buy" prompt is shown instead.</li>
+  <li><strong>Checkout:</strong> a final server-side check rejects the order line if verification has lapsed or been revoked.</li>
+</ol>
+
+<!-- ============ 6. IDENTITY ============ -->
+</section>
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">6</span>Identity and verification flow</h2>
+<p class="lead">Buyers sign in with a phone OTP. Dentists and students then submit proof, which staff review in a verification queue in the admin portal.</p>
+
+<figure class="diagram seq2">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant U as Buyer app
+  participant API as Identity + Customers
+  participant R as Redis
+  participant SMS as MSG91 / WhatsApp
+  participant ADM as Admin portal
+  U->>API: POST /auth/otp {phone}
+  API->>R: rate-limit check, store OTP hash (5 min TTL)
+  API->>SMS: send DLT-approved OTP template
+  U->>API: POST /auth/verify {phone, otp}
+  API-->>U: access token (15 min) + refresh token
+  U->>API: PUT /me/buyer-type {dentist, council no, certificate}
+  API->>API: save docs to private blob, status = Pending
+  ADM->>API: GET /admin/verifications?status=pending
+  ADM->>API: POST /admin/verifications/{id}/approve
+  API-->>U: VerificationApproved, push + WhatsApp, new token claims
+</pre>
+<figcaption>Figure 3. OTP login and professional verification.</figcaption>
+</figure>
+</section>
+
+<!-- ============ 7. CHECKOUT ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">7</span>Checkout and payment flow</h2>
+<p class="lead">Checkout re-prices the cart on the server, reserves stock against specific batches, creates a Razorpay order, and confirms the order only when a verified payment webhook arrives. Every write is idempotent, so retries and duplicate webhooks are safe.</p>
+
+<figure class="diagram seq">
+<pre class="mermaid">
+sequenceDiagram
+  autonumber
+  participant C as Storefront / app
+  participant CO as Checkout API
+  participant INV as Inventory
+  participant RZ as Razorpay
+  participant OUT as Outbox + Service Bus
+  participant W as Workers
+  C->>CO: POST /checkout (cart, address, GSTIN, Idempotency-Key)
+  CO->>CO: re-price cart, check pincode, COD rules, Rx gating
+  CO->>INV: reserve stock, FEFO batches, 15 min TTL
+  INV-->>CO: reservation id
+  CO->>RZ: create Razorpay order (amount, receipt)
+  RZ-->>CO: razorpay_order_id
+  CO-->>C: order PendingPayment + payment options
+  C->>RZ: pay by UPI, card, net banking or EMI
+  RZ-->>C: success handler (payment id, signature)
+  C->>CO: POST /payments/verify (signature)
+  RZ->>CO: webhook payment.captured (HMAC verified)
+  CO->>CO: mark Placed once, commit reservation
+  CO->>OUT: OrderPlaced (same DB transaction)
+  OUT->>W: deliver event
+  W->>W: GST invoice, courier booking, search stock update
+  W-->>C: WhatsApp + SMS + email confirmation
+  Note over CO,INV: Payment failed or timed out: release reservation, order Abandoned
+</pre>
+<figcaption>Figure 4. Prepaid checkout. COD orders skip Razorpay: after the COD rules pass, the order is placed directly, with a confirmation call for high-value orders.</figcaption>
+</figure>
+
+<div class="grid-2">
+  <div class="card"><h4>Correctness safeguards</h4><ul>
+    <li><code>Idempotency-Key</code> header on checkout and payment calls.</li>
+    <li>Webhook signature (HMAC) verified; event id stored to ignore duplicates.</li>
+    <li>The webhook is the source of truth; the client callback only speeds up the UI.</li>
+    <li>A reconciliation job compares Razorpay settlements with orders every night.</li></ul></div>
+  <div class="card"><h4>COD rules engine</h4><ul>
+    <li>Pincode must be COD-serviceable (courier API, cached daily).</li>
+    <li>Cart value at or below the COD cap in settings.</li>
+    <li>All offers in the cart allow COD; buyer not flagged for past refusals.</li>
+    <li>Optional COD fee and confirmation call above a threshold.</li></ul></div>
+</div>
+</section>
+
+<!-- ============ 8. ORDER LIFECYCLE ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">8</span>Order lifecycle and multi-vendor split</h2>
+<p class="lead">State lives on the seller order, because each seller packs and ships separately. The parent order's status is derived from its seller orders, for example "Partially shipped".</p>
+
+<figure class="diagram state">
+<pre class="mermaid">
+stateDiagram-v2
+  direction TB
+  [*] --> PendingPayment
+  PendingPayment --> Placed: payment captured or COD accepted
+  PendingPayment --> Abandoned: timeout
+  Placed --> Confirmed: stock and verification OK
+  Placed --> Cancelled: customer or system
+  Confirmed --> Packed
+  Confirmed --> Cancelled
+  Packed --> Shipped: courier pickup
+  Shipped --> OutForDelivery
+  OutForDelivery --> Delivered
+  OutForDelivery --> RTO: delivery failed
+  RTO --> Refunded
+  Cancelled --> Refunded: if prepaid
+  Delivered --> ReturnRequested
+  ReturnRequested --> ReturnReceived: pickup and QC
+  ReturnReceived --> Refunded
+  ReturnReceived --> Replaced
+  Delivered --> [*]
+</pre>
+<figcaption>Figure 5. Seller-order state machine. Every transition is recorded with actor and timestamp and emits <code>OrderStatusChanged</code>.</figcaption>
+</figure>
+
+<h3>Multi-vendor order split and settlement</h3>
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  A["Customer pays once<br/>for the whole order"]:::o --> B["Order split by seller<br/>into seller orders"]:::p
+  B --> C1["Seller order 1<br/>ToothMart warehouse"]:::soft
+  B --> C2["Seller order 2<br/>Vendor X"]:::ps
+  C1 --> D1["Shipment 1"]:::soft
+  C2 --> D2["Shipment 2"]:::ps
+  D2 --> E["Delivered + return<br/>window closed"]:::soft
+  E --> F["Ledger: sale minus commission,<br/>fees, TCS and TDS"]:::ps
+  F --> G["Payout on the settlement cycle<br/>via Razorpay Route or bank"]:::g
+  classDef o fill:#FC6B04,stroke:#D95700,color:#fff
+  classDef p fill:#5A23D8,stroke:#3E139E,color:#fff
+  classDef soft fill:#FFF1E6,stroke:#FC6B04,color:#1D1830
+  classDef ps fill:#F1EBFF,stroke:#5A23D8,color:#1D1830
+  classDef g fill:#E5F6EE,stroke:#12925A,color:#1D1830
+</pre>
+<figcaption>Figure 6. Split and settlement. At launch only seller order 1 exists, and the ledger runs in "first-party" mode with zero commission.</figcaption>
+</figure>
+
+<div class="callout">
+  <strong>What is live at launch versus phase 3</strong>
+  At launch: seller id on offers, seller orders, per-seller invoice series and the ledger, all with one seller. In phase 3: vendor portal, vendor KYC, commission plans, payout jobs, vendor service levels and ratings, and buy-box selection when several sellers offer the same SKU.
+</div>
+</section>
+
+<!-- ============ 9. PRICING, TAX, INVENTORY ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">9</span>Pricing, tax and inventory</h2>
+<p class="lead">Price is computed by a deterministic pipeline that runs the same way on the product page, in the cart and at checkout. Inventory is tracked by batch so that expiry dates can be shown and the earliest-expiring stock ships first.</p>
+
+<h3>Price resolution pipeline</h3>
+<div class="hflow">
+  <div class="st o"><span class="k">1</span>Offer base price</div>
+  <div class="st"><span class="k">2</span>Buyer-group price list</div>
+  <div class="st"><span class="k">3</span>Quantity tier</div>
+  <div class="st"><span class="k">4</span>Automatic promotions</div>
+  <div class="st"><span class="k">5</span>Coupon</div>
+  <div class="st ps"><span class="k">6</span>Coins / wallet</div>
+  <div class="st g"><span class="k">7</span>Shipping + COD fee</div>
+</div>
+<p class="small">Each step returns a price breakdown with the rule id that applied. The breakdown is shown in the cart and stored on the order line, so support staff can explain any price.</p>
+
+<h3>GST handling</h3>
+<table>
+  <thead><tr><th style="width:28%">Topic</th><th>Implementation</th></tr></thead>
+  <tbody>
+    <tr><td>Rates</td><td>HSN code and GST rate on each SKU (dental items span several slabs); rate history kept by effective date.</td></tr>
+    <tr><td>Place of supply</td><td>Seller's GSTIN state versus delivery state: same state gives CGST + SGST, different state gives IGST.</td></tr>
+    <tr><td>B2B invoices</td><td>Buyer GSTIN validated by format and checksum (optionally via GSP lookup); invoice shows buyer GSTIN for input credit.</td></tr>
+    <tr><td>E-invoice and e-way bill</td><td>IRN and QR generated through a GST provider once turnover crosses the e-invoicing threshold; e-way bill for consignments above ₹50,000.</td></tr>
+    <tr><td>Marketplace tax (phase 3)</td><td>GST TCS (section 52) and income-tax TDS (section 194-O) withheld on vendor sales at the rates in force, and reported monthly.</td></tr>
+  </tbody>
+</table>
+
+<h3>Inventory and expiry</h3>
+<div class="grid-2">
+  <div class="card"><h4>Batch tracking</h4><ul>
+    <li>Goods received note records batch number, expiry and quantity.</li>
+    <li>The product page shows the expiry of the batch that will be allocated next.</li>
+    <li>Batches inside a "minimum shelf life" window (for example 90 days) are hidden from sale or sold as clearance.</li></ul></div>
+  <div class="card"><h4>Reservation and allocation</h4><ul>
+    <li>Checkout reserves quantity with a 15-minute TTL (released by a job).</li>
+    <li>On confirmation, lines are allocated FEFO (first expiry, first out) across batches.</li>
+    <li>Low-stock and near-expiry alerts go to the admin dashboard daily.</li></ul></div>
+</div>
+</section>
+
+<!-- ============ 10. SEARCH ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">10</span>Search and catalogue</h2>
+<p class="lead">SQL Server is the source of truth for the catalogue. Typesense holds a denormalised copy for fast search and facets, kept up to date by catalogue, price and stock events.</p>
+
+<figure class="diagram">
+<pre class="mermaid">
+flowchart LR
+  A["Admin or vendor edits<br/>product, price, stock"]:::o --> B[("SQL Server<br/>+ outbox")]:::ps
+  B --> C[["Service Bus<br/>ProductUpdated, PriceChanged,<br/>StockChanged"]]:::ps
+  C --> D["Indexer worker<br/>builds search document"]:::p
+  D --> E[("Typesense<br/>products collection")]:::ps
+  D --> F["Next.js revalidate<br/>product and category pages"]:::soft
+  G["Buyer searches"]:::o --> H["Search API<br/>adds buyer-group filter"]:::p
+  H --> E
+  H --> I["Live price and stock<br/>from Redis"]:::soft
+  I --> J["Results with facets"]:::g
+  classDef o fill:#FC6B04,stroke:#D95700,color:#fff
+  classDef p fill:#5A23D8,stroke:#3E139E,color:#fff
+  classDef soft fill:#FFF1E6,stroke:#FC6B04,color:#1D1830
+  classDef ps fill:#F1EBFF,stroke:#5A23D8,color:#1D1830
+  classDef g fill:#E5F6EE,stroke:#12925A,color:#1D1830
+</pre>
+<figcaption>Figure 7. Indexing pipeline (top) and query path (bottom).</figcaption>
+</figure>
+
+<div class="grid-2">
+  <div class="card"><h4>Search features</h4><ul>
+    <li>Typo tolerance and prefix search for autocomplete.</li>
+    <li>Dental synonyms, for example "GP" for gutta percha, "RCT" for endodontics, "LA" for local anaesthetic.</li>
+    <li>Facets: speciality, product group, brand, price band, discount, rating, availability.</li>
+    <li>Boosts for in-stock items, best sellers and the buyer's speciality.</li>
+    <li>Zero-result queries logged for merchandising.</li></ul></div>
+  <div class="card"><h4>Catalogue tooling</h4><ul>
+    <li>Excel and CSV import with validation report and dry-run mode.</li>
+    <li>Attribute sets per category (for example file length, taper, size for rotary files).</li>
+    <li>Media pipeline: upload once, resized and converted to WebP and AVIF.</li>
+    <li>SEO fields, structured data and canonical URLs generated per product.</li>
+    <li>AI-assisted descriptions and specs in phase 2, always reviewed by staff.</li></ul></div>
+</div>
+
+<h3>SEO architecture</h3>
+<ul>
+  <li>Clean URLs: <code>/p/{slug}</code> for products, <code>/c/{category-path}</code> for categories, <code>/b/{brand}</code> for brands.</li>
+  <li>Schema.org: Product, Offer, AggregateRating, BreadcrumbList, Organization, MerchantReturnPolicy, ShippingService.</li>
+  <li>Filter and sort URLs are <code>noindex</code> and blocked in robots.txt; sitemaps are split by type and refreshed from events.</li>
+  <li>An <code>llms.txt</code> file and clean server-rendered HTML make pages readable by AI search engines.</li>
+</ul>
+</section>
+
+<!-- ============ 11. INTEGRATIONS ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">11</span>Integrations</h2>
+<p class="lead">Each partner sits behind an adapter interface in the Infrastructure layer, so a provider can be swapped without touching business logic. Inbound webhooks are verified, stored and processed asynchronously.</p>
+
+<table class="orange">
+  <thead><tr><th style="width:17%">Capability</th><th style="width:19%">Provider</th><th>Used for</th><th style="width:24%">Pattern</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Payments</strong></td><td>Razorpay</td><td>UPI, cards, net banking, wallets, card and cardless EMI, payment links for quotes, refunds; Route for vendor payouts</td><td>Orders API + webhooks; nightly settlement reconciliation</td></tr>
+    <tr><td><strong>Shipping</strong></td><td>Shiprocket</td><td>Pincode serviceability, delivery estimates, courier selection, labels, pickups, tracking, NDR, COD remittance</td><td>REST + tracking webhooks; serviceability cached in Redis</td></tr>
+    <tr><td><strong>SMS</strong></td><td>MSG91</td><td>OTP and transactional SMS with DLT-registered templates</td><td>REST; delivery reports</td></tr>
+    <tr><td><strong>WhatsApp</strong></td><td>Meta Cloud API via a BSP (Gupshup or Interakt)</td><td>OTP fallback, order updates, support chat, opted-in offers</td><td>Template messages + inbound webhook to support inbox</td></tr>
+    <tr><td><strong>Email</strong></td><td>Azure Communication Services or Amazon SES</td><td>Invoices, receipts, password-less links for staff, newsletters</td><td>SMTP/REST; bounce handling</td></tr>
+    <tr><td><strong>GST compliance</strong></td><td>A GST Suvidha Provider (for example ClearTax or Masters India)</td><td>E-invoice IRN and QR, e-way bills, GSTIN lookup</td><td>REST, called from the Invoicing worker</td></tr>
+    <tr><td><strong>Push</strong></td><td>Firebase Cloud Messaging via Expo</td><td>Order updates, back-in-stock, offers</td><td>Expo push tokens per device</td></tr>
+    <tr><td><strong>Marketing automation</strong></td><td>WebEngage or MoEngage (phase 2)</td><td>Abandoned-cart journeys, re-order reminders, segments by speciality</td><td>Event stream from workers</td></tr>
+    <tr><td><strong>AI</strong></td><td>Claude API (phase 2)</td><td>Product copy drafts, review summaries, search query understanding</td><td>Server-side calls with human review</td></tr>
+  </tbody>
+</table>
+
+<h3>Webhook handling pattern</h3>
+<ol class="steps">
+  <li>Verify the signature and reject anything unsigned.</li>
+  <li>Store the raw payload with its provider event id (unique index), and return 200 at once.</li>
+  <li>A worker processes stored events in order per entity, with retries and a dead-letter queue. Duplicate event ids are ignored, so a provider retry never double-books or double-refunds.</li>
+</ol>
+
+<!-- ============ 12. API ============ -->
+</section>
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">12</span>API design</h2>
+<div class="grid-2">
+  <div class="card"><h4>Conventions</h4><ul>
+    <li>REST over HTTPS, JSON, versioned paths (<code>/api/v1</code>).</li>
+    <li>OpenAPI spec generated from code; typed TypeScript client generated for web and mobile.</li>
+    <li>Cursor pagination, <code>ProblemDetails</code> errors, ETags on catalogue reads.</li>
+    <li>Separate route groups: <code>/store</code>, <code>/admin</code>, <code>/vendor</code>, <code>/webhooks</code>.</li></ul></div>
+  <div class="card"><h4>Example endpoints</h4>
+<pre class="code" style="margin:0;font-size:7.8pt">GET  /api/v1/store/products?q=&amp;facets=
+GET  /api/v1/store/products/{slug}
+POST /api/v1/store/cart/items
+POST /api/v1/store/checkout
+POST /api/v1/store/quotes
+GET  /api/v1/store/orders/{no}/tracking
+POST /api/v1/store/orders/{no}/returns
+GET  /api/v1/admin/verifications
+POST /api/v1/webhooks/razorpay</pre></div>
+</div>
+</section>
+
+<!-- ============ 13. SECURITY ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">13</span>Security, compliance and privacy</h2>
+<p class="lead">ToothMart handles payments, personal data and regulated medical products. Security follows OWASP ASVS Level 2, and Indian legal requirements are mapped to concrete platform features.</p>
+
+<h3>Application security</h3>
+<div class="grid-2">
+  <div class="card"><ul>
+    <li>TLS everywhere; HSTS; WAF rules and bot protection at Front Door.</li>
+    <li>OTP throttling per phone, IP and device; OTPs stored hashed with a short TTL.</li>
+    <li>Short-lived JWT access tokens; rotating refresh tokens with reuse detection.</li>
+    <li>Staff: SSO or password + TOTP 2FA; role-based permissions per module and action.</li></ul></div>
+  <div class="card"><ul>
+    <li>No card data touches ToothMart (Razorpay hosted checkout), keeping PCI DSS scope minimal.</li>
+    <li>Secrets in Azure Key Vault with managed identities; no secrets in code or pipelines.</li>
+    <li>Encryption at rest (TDE, Blob) and column-level encryption for licence numbers and GSTIN.</li>
+    <li>Dependency, container and code scanning in CI; yearly penetration test before major releases.</li></ul></div>
+</div>
+
+<h3>Regulatory mapping</h3>
+<table>
+  <thead><tr><th style="width:30%">Requirement</th><th>Platform feature</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Digital Personal Data Protection Act, 2023</strong></td><td>Consent records with purpose, privacy notice, data export and deletion requests, breach response runbook, data hosted in India, retention schedule.</td></tr>
+    <tr><td><strong>Consumer Protection (E-Commerce) Rules, 2020</strong></td><td>Seller name and address on product pages, country of origin, total price breakdown, return and refund policy shown before purchase, grievance officer details, complaint tickets with tracked acknowledgement and resolution times.</td></tr>
+    <tr><td><strong>Drugs and Cosmetics Act; Medical Devices Rules, 2017</strong></td><td>Drug licence numbers on invoices, professional-only gating for scheduled drugs and devices, batch and expiry traceability to each order line, recall support (find all buyers of a batch).</td></tr>
+    <tr><td><strong>Legal Metrology (Packaged Commodities) Rules</strong></td><td>Mandatory listing fields: MRP, net quantity, manufacturer or importer, country of origin, consumer-care details.</td></tr>
+    <tr><td><strong>GST law</strong></td><td>HSN-wise tax, correct place of supply, gap-free invoice series, credit notes, e-invoice and e-way bill integration, TCS and TDS for vendor sales.</td></tr>
+    <tr><td><strong>TRAI DLT and WhatsApp policy</strong></td><td>Registered SMS templates and sender IDs; WhatsApp opt-in captured and honoured; marketing separated from transactional messages.</td></tr>
+  </tbody>
+</table>
+<p class="small">This mapping is a design guide, not legal advice. The client's legal and tax advisers should confirm the final obligations before launch.</p>
+</section>
+
+<!-- ============ 14. INFRA ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">14</span>Infrastructure and DevOps</h2>
+<p class="lead">Everything runs on managed Azure services in Central India, defined as code with Bicep. Three environments (dev, staging, production) share the same templates; only sizes and secrets differ.</p>
+
+<figure class="diagram">
+<div class="hflow">
+  <div class="st o">Pull request</div>
+  <div class="st">Build, unit and integration tests</div>
+  <div class="st">Security scans: code, packages, images</div>
+  <div class="st">Images pushed to Container Registry</div>
+  <div class="st ps">Deploy to staging, run DB migrations</div>
+  <div class="st ps">Playwright E2E and smoke tests</div>
+  <div class="st p">Release approval</div>
+  <div class="st g">Production: new revision, traffic shift</div>
+</div>
+<div class="hflow-notes"><div class="nt"><b>If health checks fail:</b> traffic returns automatically to the previous revision.</div></div>
+<figcaption>Figure 8. Delivery pipeline from pull request to production.</figcaption>
+</figure>
+
+<table>
+  <thead><tr><th style="width:24%">Component</th><th>Production setup</th></tr></thead>
+  <tbody>
+    <tr><td>Compute</td><td>Azure Container Apps: storefront, admin, API and worker apps; autoscale on HTTP load and queue length; at least two replicas per HTTP app across zones.</td></tr>
+    <tr><td>Database</td><td>Azure SQL Database, zone-redundant, automated backups with point-in-time restore; read replica for reports and exports.</td></tr>
+    <tr><td>Cache and search</td><td>Azure Cache for Redis (Standard, replicated); Typesense cluster of three nodes or Typesense Cloud.</td></tr>
+    <tr><td>Edge</td><td>Azure Front Door Premium: CDN, WAF, bot protection, custom domains and managed certificates.</td></tr>
+    <tr><td>Network</td><td>Private endpoints for SQL, Redis, Service Bus and Key Vault; no public database access.</td></tr>
+    <tr><td>Monitoring</td><td>Application Insights with OpenTelemetry traces; dashboards for checkout success rate, payment failures, queue depth; on-call alerts.</td></tr>
+    <tr><td>Backups and DR</td><td>Point-in-time restore for 35 days, long-term weekly backups; geo-redundant backup copy; documented and tested restore runbook.</td></tr>
+  </tbody>
+</table>
+
+<h3>Repository layout</h3>
+<pre class="code">toothmart/
+  backend/      <span class="c"># .NET 10 solution: Host, Modules/*, BuildingBlocks, Workers, tests</span>
+  web/          <span class="c"># pnpm + Turborepo workspace</span>
+    apps/storefront   apps/admin   packages/ui   packages/api-client
+  mobile/       <span class="c"># Expo React Native app (phase 2)</span>
+  infra/        <span class="c"># Bicep modules per environment</span>
+  .github/      <span class="c"># CI/CD workflows</span></pre>
+</section>
+
+<!-- ============ 15. NFR ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">15</span>Non-functional requirements</h2>
+<p class="lead">These are the launch targets. They are measured continuously in production, and load-tested with k6 before each major sale event.</p>
+
+<table class="orange">
+  <thead><tr><th style="width:26%">Area</th><th>Target at launch</th><th style="width:30%">How it is measured</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Availability</strong></td><td>99.9% monthly for storefront and checkout</td><td>Synthetic checks every minute</td></tr>
+    <tr><td><strong>Page speed</strong></td><td>Largest Contentful Paint under 2.5 s on 4G mobile; Core Web Vitals "good" for 75% of visits</td><td>Real-user monitoring, Lighthouse CI</td></tr>
+    <tr><td><strong>API latency</strong></td><td>p95 under 300 ms for reads, under 800 ms for checkout</td><td>Application Insights</td></tr>
+    <tr><td><strong>Search latency</strong></td><td>p95 under 150 ms server time</td><td>Search API metrics</td></tr>
+    <tr><td><strong>Scale</strong></td><td>100,000 SKUs; 50 orders per minute at sale peaks; 2,000 concurrent users</td><td>k6 load tests</td></tr>
+    <tr><td><strong>Data safety</strong></td><td>Recovery point under 15 minutes; recovery time under 2 hours</td><td>Quarterly restore drill</td></tr>
+    <tr><td><strong>Accessibility</strong></td><td>WCAG 2.1 AA on storefront and checkout</td><td>Automated audit + manual review</td></tr>
+    <tr><td><strong>Security</strong></td><td>No high or critical findings open at release</td><td>CI scans, penetration test</td></tr>
+    <tr><td><strong>Data residency</strong></td><td>All personal and order data stored in India</td><td>Azure policy on regions</td></tr>
+  </tbody>
+</table>
+
+<h3>Operational dashboards</h3>
+<div class="grid-3">
+  <div class="card orange"><h4>Business health</h4><p class="small">Orders per hour, conversion, checkout success rate, payment failure rate by method, COD share.</p></div>
+  <div class="card purple"><h4>Fulfilment health</h4><p class="small">Orders waiting to pack, average dispatch time, courier delays, RTO rate, returns per 100 orders.</p></div>
+  <div class="card green"><h4>System health</h4><p class="small">Latency, error rates, queue depth, dead letters, database DTU, cache hit rate.</p></div>
+</div>
+</section>
+
+<!-- ============ 16. ROADMAP, TEAM, RISKS ============ -->
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h2 class="section"><span class="section-num">16</span>Roadmap, team and risks</h2>
+<p class="lead">The build follows the three business phases in the Platform Plan. Each phase ends with a production release; exact sprint dates are set in the project plan.</p>
+
+<div class="phases">
+  <div class="phase p1">
+    <div class="ph-head">Phase 1: Launch</div>
+    <div class="ph-tag">Core commerce, marketplace-ready</div>
+    <ul>
+      <li>Infrastructure, CI/CD, observability</li>
+      <li>Identity, OTP, verification queue</li>
+      <li>Catalog, offers, pricing, tiers</li>
+      <li>Inventory with batches and FEFO</li>
+      <li>Typesense search</li>
+      <li>Cart, checkout, Razorpay, COD rules</li>
+      <li>Orders, seller orders, state machine</li>
+      <li>Shiprocket, invoicing, notifications</li>
+      <li>Returns, CMS, settings, admin portal</li>
+      <li>SEO, analytics, load and security tests</li>
+    </ul>
+  </div>
+  <div class="phase p2">
+    <div class="ph-head">Phase 2: Grow</div>
+    <div class="ph-tag">Retention and mobile</div>
+    <ul>
+      <li>Expo apps for Android and iOS, push</li>
+      <li>Loyalty: wallet, coins, tiers, membership</li>
+      <li>Referral engine</li>
+      <li>Quick order, saved lists, subscriptions</li>
+      <li>Promotions engine extensions</li>
+      <li>Q&amp;A, review summaries (Claude API)</li>
+      <li>Personalisation by speciality</li>
+      <li>Marketing automation integration</li>
+    </ul>
+  </div>
+  <div class="phase p3">
+    <div class="ph-head">Phase 3: Expand</div>
+    <div class="ph-tag">Marketplace and services</div>
+    <ul>
+      <li>Vendor portal and KYC</li>
+      <li>Commission plans and ledger</li>
+      <li>Payouts, TCS and TDS reporting</li>
+      <li>Buy-box across sellers</li>
+      <li>Service requests, AMC, spare-parts finder</li>
+      <li>Clinic setup configurator</li>
+      <li>Pay-later credit for clinics</li>
+      <li>Events and ticketing; Hindi locale</li>
+    </ul>
+  </div>
+</div>
+</section>
+<section class="page-break">
+<div class="brandbar"><div class="brandmark"><img src="../assets/toothmart-logo.jpg" alt=""></div><div class="bb-title">Technical Architecture</div></div>
+<h3 style="margin-top:0">Team and risks</h3>
+<p>A small senior team can deliver phase 1; the mobile engineer joins for phase 2. The main delivery risks and how the design handles them are listed alongside.</p>
+<div class="grid-2">
+  <div class="card"><h4>Suggested core team</h4>
+    <table style="margin:0">
+      <tbody>
+        <tr><td>Tech lead / architect</td><td>1</td></tr>
+        <tr><td>.NET backend engineers</td><td>2–3</td></tr>
+        <tr><td>Next.js frontend engineers</td><td>2</td></tr>
+        <tr><td>React Native engineer (phase 2)</td><td>1</td></tr>
+        <tr><td>UI/UX designer</td><td>1</td></tr>
+        <tr><td>QA automation engineer</td><td>1</td></tr>
+        <tr><td>DevOps engineer (part-time)</td><td>1</td></tr>
+        <tr><td>Project manager / business analyst</td><td>1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card"><h4>Top risks and mitigations</h4>
+    <table style="margin:0">
+      <tbody>
+        <tr><td><strong>Catalogue data quality</strong></td><td>Import validation, mandatory fields, staged publishing</td></tr>
+        <tr><td><strong>Payment or courier outages</strong></td><td>Adapters with a second provider ready; status alerts</td></tr>
+        <tr><td><strong>Regulatory change</strong></td><td>Rules held in settings; advisers review before launch</td></tr>
+        <tr><td><strong>Sale-day traffic spikes</strong></td><td>CDN caching, autoscale, load tests before events</td></tr>
+        <tr><td><strong>Scope creep in phase 1</strong></td><td>Phase scope signed off; changes go to phase 2 backlog</td></tr>
+        <tr><td><strong>Verification fraud</strong></td><td>Council number checks, document review, re-verification on change</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<script src="../vendor/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: false,
+    theme: 'base',
+    securityLevel: 'loose',
+    themeVariables: {
+      fontFamily: 'Segoe UI, Arial, sans-serif',
+      fontSize: '15px',
+      primaryColor: '#FFF1E6', primaryBorderColor: '#FC6B04', primaryTextColor: '#1D1830',
+      lineColor: '#5A23D8', secondaryColor: '#F1EBFF', tertiaryColor: '#FAF8FD',
+      clusterBkg: '#FAF8FD', clusterBorder: '#D9CBFF', edgeLabelBackground: '#ffffff',
+      actorBkg: '#5A23D8', actorBorder: '#3E139E', actorTextColor: '#ffffff', actorLineColor: '#B9B5C8',
+      signalColor: '#1D1830', signalTextColor: '#1D1830', labelBoxBkgColor: '#FFF1E6', labelBoxBorderColor: '#FC6B04',
+      noteBkgColor: '#FFF1E6', noteBorderColor: '#FC6B04', sequenceNumberColor: '#ffffff',
+      activationBkgColor: '#F1EBFF',
+      attributeBackgroundColorOdd: '#ffffff', attributeBackgroundColorEven: '#FAF8FD'
+    },
+    flowchart: { curve: 'basis', htmlLabels: true, padding: 14, nodeSpacing: 28, rankSpacing: 42, useMaxWidth: true },
+    sequence: { useMaxWidth: true, mirrorActors: false, messageFontSize: 14, actorFontSize: 14, noteFontSize: 13, wrap: true },
+    er: { useMaxWidth: true, fontSize: 14 },
+    state: { useMaxWidth: true }
+  });
+  mermaid.run().then(() => document.body.setAttribute('data-ready', '1'));
+</script>
+</body>
+</html>

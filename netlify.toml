@@ -1,0 +1,6 @@
+# ToothMart is a static site: plain HTML, CSS and JS with no package manager,
+# dependencies or build step, so no build command is needed. The deployable
+# site lives in ui-html/ (index.html is the entry page). docs/ holds planning
+# PDFs and their sources and is not part of the site.
+[build]
+  publish = "ui-html"
